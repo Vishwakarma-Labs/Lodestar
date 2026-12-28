@@ -44,18 +44,31 @@
   .theme{ display:flex; align-items:center; gap:6px; color:var(--muted2); font-size:13px; }
   .theme input[type=range]{ width:74px; }
 
-  .hero{ margin-bottom:26px; max-width:760px; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
-  .herohead{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
-  .htitle{ font-size:17px; font-weight:500; } .hpct{ font-size:23px; font-weight:500; }
-  .hsub{ font-size:12.5px; color:var(--muted); margin-top:9px; display:flex; align-items:center; gap:10px; }
+  .hero{ margin-bottom:12px; border:1px solid var(--line); border-radius:10px; padding:7px 14px; }
+  .herorow{ display:flex; align-items:center; gap:16px; }
+  .htitle{ font-size:15px; font-weight:500; white-space:nowrap; }
+  .hnext{ background:none; border:none; padding:2px 0; margin-left:auto; min-width:0; display:flex; font:inherit; font-size:12.5px; color:var(--ink); cursor:pointer; white-space:pre; }
+  .hnext:hover{ color:var(--accent); } .hnm{ overflow:hidden; text-overflow:ellipsis; } .hnext + .htime{ margin-left:0; }
+  .htime{ background:none; border:none; padding:2px 0; margin-left:auto; font:inherit; font-size:12.5px; color:var(--ink); cursor:pointer; white-space:nowrap; }
+  .htime:hover{ color:var(--accent); }
+  .hsub{ font-size:12.5px; color:var(--muted); margin:8px 0 3px; display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; }
+  .hsub label{ display:flex; align-items:center; gap:6px; }
   .hsub input[type=date]{ font-size:11.5px; padding:3px 6px; }
-  .pillar{ margin-bottom:8px; }
-  .phead{ display:flex; align-items:center; gap:14px; cursor:pointer; padding:13px 16px; border-radius:11px; }
-  .chev{ color:var(--ink); font-size:14px; width:16px; }
+  .pillar{ display:flex; align-items:stretch; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .hero + .pillar{ border-top:none; }
+  .pbody{ flex:1; min-width:0; }
+  .pbody .board{ padding:0; }
+  .pstrip{ flex:0 0 40px; display:flex; flex-direction:column; align-items:center; gap:7px; padding:9px 0 6px; border-radius:10px; cursor:pointer; }
+  .pstrip .pname{ writing-mode:vertical-rl; max-height:170px; line-height:1.2; }
+  .pstrip .del{ margin-top:auto; }
+  .pstrip.shut{ flex:1; flex-direction:row; gap:10px; padding:5px 10px 5px 13px; }
+  .pstrip.shut .pname{ writing-mode:horizontal-tb; }
+  .pstrip.shut .del{ margin:0 0 0 auto; }
+  .chev{ color:var(--ink); font-size:13px; width:16px; text-align:center; line-height:1; }
+  .pplus{ background:none; border:none; color:var(--ink); font-size:20px; line-height:1; width:28px; height:26px; padding:0; border-radius:7px; cursor:pointer; }
+  .pplus:hover{ background:rgba(127,127,127,.25); }
   .pdot{ width:12px; height:12px; border-radius:50%; flex:none; }
-  .pname{ font-size:15px; min-width:150px; }
-  .pbarwrap{ flex:1; max-width:420px; } .pbarwrap .track{ height:10px; }
-  .ppct{ color:var(--muted); font-size:13px; width:42px; text-align:right; margin-left:auto; }
+  .pname{ font-size:14px; }
   .board{ display:flex; gap:12px; padding:2px 0 20px 28px; overflow-x:auto; align-items:flex-start; }
   .board.flat{ padding-left:0; }
   .col{ background:var(--soft); border-radius:12px; padding:12px; min-width:0; flex:1 1 0; }
@@ -77,19 +90,7 @@
   .cadd{ width:100%; margin-top:4px; font-size:12px; border:none; border-top:1px solid var(--line); border-radius:0; padding:7px 2px 2px; background:none; }
   .cadd:focus{ box-shadow:none; }
   .addpillar{ display:flex; gap:8px; align-items:center; margin-top:8px; padding-top:14px; border-top:1px solid var(--line); }
-  .paddrow{ display:block; margin:8px 0 10px 28px; width:300px; max-width:90%; font-size:12px; padding:7px 10px; }
-  .identity{ font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px; margin:2px 0 8px 28px; font-style:italic; }
-  .identity .idlabel{ opacity:.85; } .identity .idtext{ color:var(--ink); font-style:normal; }
-  .identity .votes{ margin-left:12px; font-style:normal; color:var(--accent); font-size:11.5px; }
-  .ticker{ position:relative; display:inline-block; height:1.3em; min-width:130px; font-style:normal; }
-  .ticker span{ position:absolute; left:0; white-space:nowrap; opacity:0; color:var(--accent); font-size:12px; animation:tick 16s infinite; }
-  .ticker span:nth-child(1){ animation-delay:0s; } .ticker span:nth-child(2){ animation-delay:4s; }
-  .ticker span:nth-child(3){ animation-delay:8s; } .ticker span:nth-child(4){ animation-delay:12s; }
-  @keyframes tick{ 0%{opacity:0;transform:translateY(3px);} 3%{opacity:.9;transform:translateY(0);} 22%{opacity:.9;transform:translateY(0);} 25%{opacity:0;transform:translateY(-3px);} 100%{opacity:0;} }
-  .pident{ display:flex; align-items:center; gap:12px; margin-left:4px; }
-  .dayid{ font-size:14.5px; color:var(--accent); white-space:nowrap; animation:breathe 5s ease-in-out infinite; }
-  .pvotes{ font-size:12.5px; color:var(--accent); white-space:nowrap; }
-  @keyframes breathe{ 0%,100%{opacity:.6;} 50%{opacity:1;} }
+  .paddrow{ display:block; margin:0 0 10px; width:320px; max-width:100%; font-size:13px; padding:7px 10px; }
   .calwrap{ display:flex; gap:28px; flex-wrap:wrap; }
   .caltl{ position:relative; flex:1; min-width:320px; max-width:560px; margin-left:52px; border-left:1px solid var(--line); }
   .chline{ position:absolute; left:0; right:0; border-top:1px solid var(--line); }
@@ -239,8 +240,8 @@
     .board{ padding-left:0; }
     .col:not(.cc){ flex:0 0 240px; }
     .calside .col{ flex:none; }
-    .dayid,.pbarwrap{ display:none; }
-    .phead{ gap:10px; padding:12px; } .pname{ flex:1; min-width:0; }
+    .herorow{ flex-wrap:wrap; gap:6px 12px; } .hnext{ order:3; flex:1 0 100%; margin-left:0; max-width:100%; } .hnext + .htime{ margin-left:auto; }
+    .pillar{ gap:8px; } .pstrip{ flex-basis:36px; } .pstrip.shut{ padding:8px 10px; } .pplus{ width:34px; height:32px; }
     .caltl{ flex:1 1 calc(100% - 52px); min-width:0; }
     .calside{ width:100%; } .unrow{ flex-wrap:wrap; }
     .cal{ min-width:0; }
@@ -401,7 +402,6 @@ function domainOf(t){ const eg=effGoalId(t); return eg?rootOf(eg):null; }
 function crumb(t){ if(!t.parentId) return ""; const names=[]; let p=state.tasks.find(x=>x.id===t.parentId); let g=0; while(p&&g<12){ names.unshift(p.name); p=p.parentId?state.tasks.find(x=>x.id===p.parentId):null; g++; } return names.length?`<div class="crumb">${names.map(esc).join(" › ")}</div>`:""; }
 function tasksUnder(gid){ return topTasks().filter(t=>t.goalId && (t.goalId===gid || isDescendant(t.goalId,gid))); }
 function columnItemsUnder(gid){ return state.tasks.filter(t=>inColumns(t)).filter(t=>{ const g=effGoalId(t); return g && (g===gid||isDescendant(g,gid)); }); }
-function prog(gid){ const ts=tasksUnder(gid); if(!ts.length) return 0; return Math.round(ts.filter(t=>t.done).length/ts.length*100); }
 function brank(t){ const r=RANK[t.bucket]; return r==null?0:r; }
 function fullyDone(t){ if(!t.done) return false; return subsOf(t.id).every(fullyDone); }
 function inCol(t,col){ if(col==="done") return !!t.done; if(t.archived) return false; if(col==="today") return brank(t)===4 && !t.done; if(col==="someday") return !fullyDone(t); return brank(t)>=RANK[col]; }
@@ -415,10 +415,6 @@ function renameGoal(id,el){ const g=goalById(id); const v=el.textContent.trim();
 function renameHabit(id,el){ const h=state.habits.find(x=>x.id===id); const v=el.textContent.trim(); if(h&&v&&h.name!==v){ h.name=v; save(); render(); } else render(); }
 function editGoal(id,f,v){ const g=goalById(id); if(g){ g[f]=v; save(); render(); } }
 function editIdentity(id,el){ const g=goalById(id); if(!g) return; let v=el.textContent.trim(); if(v==='…') v=''; if((g.identity||'')!==v){ g.identity=v; save(); render(); } else render(); }
-function votesFor(gid){ const tv=state.tasks.filter(x=>{ if(!x.done) return false; const r=rootTaskOf(x.id); const g=r?r.goalId:null; return g && (g===gid||isDescendant(g,gid)); }).length; const hv=state.habits.filter(h=>h.goalId && (h.goalId===gid||isDescendant(h.goalId,gid))).reduce((a,h)=>a+Object.keys(h.done).filter(k=>h.done[k]).length,0); return tv+hv; }
-const ASPIRE=[["🔬 Scientist","✍️ Writer","💡 Thinker","🧭 Explorer"],["🎓 Mentor","📚 Scholar","🌱 Grower","🎯 Finisher"],["🏛️ Builder","♟️ Strategist","🔥 Relentless","⚙️ Maker"],["🧠 Curious","🚀 Doer","🪶 Craftsman","🌟 Becoming"]];
-function tickerHTML(pid){ const idx=allPillars().indexOf(pid); const words=ASPIRE[(idx<0?0:idx)%ASPIRE.length]; return `<span class="ticker">`+words.map(w=>`<span>${w}</span>`).join("")+`</span>`; }
-function dayAspire(pid){ const idx=allPillars().indexOf(pid); const words=ASPIRE[(idx<0?0:idx)%ASPIRE.length]; const dn=Math.floor(Date.now()/86400000); return words[dn%words.length]; }
 function addTaskTo(pillarId,el){ const name=el.value.trim(); if(!name) return; state.tasks.push({id:uid(),name,goalId:pillarId,parentId:null,bucket:"someday",done:false}); el.value=""; colState[pillarId+":someday"]=false; localStorage.setItem("myplanner.colstate",JSON.stringify(colState)); save(); render(); }
 function addSub(pid,el){ const name=el.value.trim(); if(!name) return; state.tasks.push({id:uid(),name,goalId:null,parentId:pid,bucket:null,done:false}); el.value=""; save(); render(); }
 function addPillar(el){ const name=el.value.trim(); if(!name||!isDomain(currentBoard)) return; state.goals.push({id:uid(),name,target:"",parentGoalId:currentBoard}); el.value=""; save(); render(); }
@@ -497,24 +493,27 @@ function boardHTML(scope,pool,addPillarId,flat,grouped){
 
 // views
 function isDomain(id){ return !!(id && goalById(id) && !goalById(id).parentGoalId); }
+// Board banner: one calm line of text. Next = nearest upcoming deadline on this board.
+let heroOpen=false, addOpen=null;
+function timeLeft(d){ const n=diffDays(d,T); if(n<0) return `${-n} day${n===-1?'':'s'} over`; if(n===0) return 'due today'; if(n<60) return `${n} day${n===1?'':'s'} left`; return `${Math.round(n/30.44)} months left`; }
+function nextDue(dom){ return state.tasks.filter(t=>t.due && !t.done && !t.archived && parseD(t.due)>=T && domainOf(t)===dom.id).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)[0]; }
 function heroHTML(dom){
-  const acc=domainAccent(dom.id), pct=prog(dom.id); const d=parseD(dom.target); let days="ongoing"; if(d){ const df=diffDays(d,T); days=df<0?`${-df} days over target`:`${df} days to target`; }
-  const tint=mix(themeBg,acc,0.30);
-  return `<div class="hero" style="background:${tint}"><div class="herohead"><span class="htitle" ${EDITKEYS} onblur="renameGoal('${dom.id}',this)">${esc(dom.name)}</span><span class="hpct">${pct}%</span></div>
-    <div class="track big"><span style="width:${pct}%;background:${acc}"></span></div>
-    <div class="hsub">${days}<input type="date" value="${dom.target||''}" onchange="editGoal('${dom.id}','target',this.value)"><button class="del" style="margin-left:auto;font-size:12px" onclick="delDomain('${dom.id}')">Delete board</button></div></div>`;
+  const d=parseD(dom.target), nx=nextDue(dom);
+  let next=''; if(nx){ const n=diffDays(parseD(nx.due),T); next=`<button class="hnext" title="${esc(nx.name)}" onclick="openTask('${nx.id}')"><span class="hnm">Next: ${esc(nx.name)}</span><span>, ${n===0?'today':n===1?'tomorrow':`in ${n} days`}</span></button>`; }
+  const edit=heroOpen?`<div class="hsub"><label>Target <input type="date" value="${dom.target||''}" onchange="editGoal('${dom.id}','target',this.value)"></label><button class="del" style="margin-left:auto;font-size:12px" onclick="delDomain('${dom.id}')">Delete board</button></div>`:'';
+  return `<div class="hero" style="background:${mix(themeBg,domainAccent(dom.id),0.30)}"><div class="herorow"><span class="htitle" ${EDITKEYS} onblur="renameGoal('${dom.id}',this)">${esc(dom.name)}</span>${next}<button class="htime" title="Change target date" onclick="heroOpen=!heroOpen;render()">${d?timeLeft(d):'Set target'} ${heroOpen?'▴':'▾'}</button></div>${edit}</div>`;
 }
+function toggleAdd(pid){ addOpen=addOpen===pid?null:pid; if(addOpen) texpanded.delete('P'+pid); render(); const el=document.querySelector('.paddrow'); if(el) el.focus(); }
+// An empty field closes itself shortly after you leave it. No full redraw, so the click that left it still lands.
+function addBlur(pid){ setTimeout(()=>{ const el=document.querySelector('.paddrow'); if(!el||el.dataset.p!==pid||document.activeElement===el||el.value.trim()) return; addOpen=null; el.remove(); },250); }
 function overviewHTML(dom){
-  const acc=domainAccent(dom.id);
   const pills=childrenOf(dom.id).map(p=>{
-    const pp=prog(p.id), open=!texpanded.has("P"+p.id);
-    const head=`<div class="phead" style="background:${mix(themeBg,pillarColor(p.id),0.18)}" onclick="toggleNode('P${p.id}')"><span class="chev">${open?'▾':'▸'}</span><span class="pdot" style="background:${pillarColor(p.id)}"></span>
-      <span class="pname" ${EDITKEYS} onclick="event.stopPropagation()" onblur="renameGoal('${p.id}',this)">${esc(p.name)}</span>
-      <span class="pbarwrap"><span class="track"><span style="width:${pp}%;background:${pillarColor(p.id)}"></span></span></span>
-      <span class="ppct">${pp}%</span><span class="pident" onclick="event.stopPropagation()"><span class="dayid">${dayAspire(p.id)}</span><span class="pvotes" title="Votes: completed tasks + habit-days">◆ ${votesFor(p.id)}</span></span><button class="del" onclick="event.stopPropagation();delPillar('${p.id}')">&times;</button></div>`;
-    const addrow = open ? `<input class="paddrow" type="text" placeholder="+ add task to ${esc(p.name)}" onkeydown="if(event.key==='Enter'){addTaskTo('${p.id}',this)}">` : "";
-    const body = open ? boardHTML(p.id, poolPillar(p.id), null) : "";
-    return `<div class="pillar">${head}${addrow}${body}</div>`;
+    const open=!texpanded.has("P"+p.id);
+    const strip=`<div class="pstrip${open?'':' shut'}" style="background:${mix(themeBg,pillarColor(p.id),open?0.30:0.18)}" onclick="toggleNode('P${p.id}')" title="${open?'Collapse':'Expand'}"><span class="chev">${open?'▾':'▸'}</span><button class="pplus" title="Add task" aria-label="Add task to ${esc(p.name)}" onclick="event.stopPropagation();toggleAdd('${p.id}')">+</button>
+      <span class="pname" title="Rename" ${EDITKEYS} onclick="event.stopPropagation()" onblur="renameGoal('${p.id}',this)">${esc(p.name)}</span><button class="del" title="Delete pillar" onclick="event.stopPropagation();delPillar('${p.id}')">&times;</button></div>`;
+    const field=addOpen===p.id?`<input class="paddrow" data-p="${p.id}" type="text" placeholder="New task, then Enter" onkeydown="if(event.key==='Enter'){addTaskTo('${p.id}',this)}else if(event.key==='Escape'){toggleAdd('${p.id}')}" onblur="addBlur('${p.id}')">`:"";
+    const body=open?`<div class="pbody">${field}${boardHTML(p.id, poolPillar(p.id), null)}</div>`:"";
+    return `<div class="pillar">${strip}${body}</div>`;
   }).join("");
   const addP=`<div class="addpillar"><input type="text" placeholder="+ new pillar" onkeydown="if(event.key==='Enter'){addPillar(this)}" style="flex:1;max-width:280px"></div>`;
   return heroHTML(dom)+pills+addP;
@@ -676,7 +675,10 @@ function render(){
   const dom=goalById(currentBoard);
   const subtabs=`<div class="dtabs">`+[["overview","Overview"],["tasks","Tasks"],["deadlines","Deadlines"],["calendar","Calendar"],["insights","Insights"]].map(([v,l])=>`<button class="dtab ${view===v?'active':''}" onclick="setView('${v}')">${l}</button>`).join("")+`</div>`;
   let body=""; if(view==="tasks") body=domainTasksHTML(dom); else if(view==="deadlines") body=deadlinesHTML(dom); else if(view==="calendar") body=calendarHTML(); else if(view==="insights") body=insightsHTML(dom); else body=overviewHTML(dom);
+  // keep the caret and any half-typed text in the open "new task" field across a redraw
+  const pf=c.querySelector('.paddrow'), pv=pf?pf.value:'', had=pf&&pf===document.activeElement;
   c.innerHTML=subtabs+body;
+  const nf=c.querySelector('.paddrow'); if(nf&&pv&&nf.dataset.p===pf.dataset.p) nf.value=pv; if(nf&&had) nf.focus();
 }
 
 // tools
@@ -739,7 +741,7 @@ function checkSchedule(){ const now=new Date(); const todayKey=fmt(now); const p
 // stay in this browser and are never part of exports or of the synced file.
 // How it works: remember the last version both sides agreed on (the "base"),
 // then combine this device's changes and the online changes item by item.
-const APP_VERSION="2026-12-28.2";
+const APP_VERSION="2026-12-28.4";
 const SY_CFG="lodestar.sync", SY_BASE="lodestar.syncbase", SY_FILE="lodestar-data.json", SY_API="https://api.github.com";
 let syCfg=null, syBase=null, syT=null, syRun=false, syAgain=false, syErr="", syAt=0, syAsk=null, syDrag=false, syNotes=[], syEpoch=0, syBadKey=false;
 

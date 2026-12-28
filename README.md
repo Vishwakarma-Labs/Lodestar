@@ -6,7 +6,7 @@ Open `Lodestar.html` in your browser. All your data stays private on your device
 
 ## What it does
 
-**Kanban board** with cumulative time horizons — sort tasks across Total Work, 3 Months, This Month, This Week, Today, and Archive. Tasks are organized under pillars (projects), each with its own color and progress tracking.
+**Kanban board** with cumulative time horizons — sort tasks across Total Work, 3 Months, This Month, This Week, Today, and Archive. Tasks are organized under pillars (projects), each with its own color. The top line shows the next deadline and the time left to the board's target date.
 
 **Day timeline** — drag Today tasks onto a 07:00–20:00 calendar view to block time. Resize blocks in 15-minute steps. Default durations respect energy labels (deep focus, shallow work, default 60min).
 
@@ -48,9 +48,9 @@ Two built-in themes. Toggle with the ☾/☀ button in the top right.
 - **Dark** (default): Soft charcoal background, warm sage + dusty accent colors
 - **Light**: Paper tones, easy on the eyes in bright daylight
 
-## Habits & identity
+## Habits
 
-Every project has an identity statement (optional) and a "votes cast" counter that tracks completed tasks and habit days. An aspiration ticker cycles through four rotating phrases tied to each project, once per day.
+Habits have monthly calendars and can be linked to a project or stand alone.
 
 ## Deadlines, energy tags, priority
 
@@ -86,7 +86,7 @@ You're welcome to fork this and modify it for your own use. If you have ideas, b
 
 ## Inspired by
 
-- Atomic Habits (identity layer, votes cast)
+- Atomic Habits
 - Getting Things Done (inbox, multi-level hierarchy)
 - Cal Newport's time-blocking and deep work principles
 - The pomodoro technique
