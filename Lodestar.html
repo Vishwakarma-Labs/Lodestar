@@ -222,6 +222,26 @@
   #ttask{ width:100%; margin-top:8px; font-size:12px; }
   .tflash{ animation:tflash .6s ease; }
   @keyframes tflash{ 0%,100%{ box-shadow:0 12px 34px rgba(0,0,0,.45);} 50%{ box-shadow:0 0 0 3px var(--accent);} }
+  .tools button.sybad{ color:#d08a6a; }
+  .sychk{ display:flex; align-items:center; gap:8px; font-size:13px; margin:14px 0; }
+  .symsg{ font-size:13px; color:#d08a6a; margin-bottom:8px; }
+  .synote{ font-size:12.5px; margin:6px 0; overflow-wrap:anywhere; }
+  @media (max-width:700px){
+    .app{ padding:16px 14px 90px; }
+    header{ flex-wrap:wrap; gap:10px; }
+    .tools{ flex-wrap:wrap; gap:6px 14px; }
+    .tools button{ padding:6px 2px; }
+    input,textarea,select{ font-size:16px !important; }
+    #mBSH,#mBSM,#mBEH,#mBEM{ padding:8px 0 8px 5px; }
+    .board{ padding-left:0; }
+    .col:not(.cc){ flex:0 0 240px; }
+    .calside .col{ flex:none; }
+    .dayid,.pbarwrap{ display:none; }
+    .phead{ gap:10px; padding:12px; } .pname{ flex:1; min-width:0; }
+    .caltl{ flex:1 1 calc(100% - 52px); min-width:0; }
+    .calside{ width:100%; } .unrow{ flex-wrap:wrap; }
+    .cal{ min-width:0; }
+  }
 </style>
 </head>
 <body>
@@ -237,6 +257,7 @@
       <button id="dayDoneBtn" onclick="toggleDayDone()" title="Close out today and start planning tomorrow">Done for the day</button>
       <button id="inboxBtn" onclick="openInbox()" title="Quick-capture ideas">Inbox</button>
       <button onclick="openJournal()" title="Daily journal">Journal</button>
+      <button id="syncBtn" onclick="openSync()" title="Use Lodestar on all your devices">Sync</button>
       <button onclick="exportData()">Export</button>
       <button onclick="document.getElementById('imp').click()">Import</button>
       <input id="imp" type="file" accept="application/json" style="display:none" onchange="importData(this)">
@@ -278,6 +299,13 @@
     <div class="mrow"><span class="mtitle">Journal · <span id="jDate"></span></span><button class="del" onclick="closeJournal()">&times;</button></div>
     <label class="mlab">Today</label><textarea id="jText" rows="7" oninput="jEdit(this.value)" style="width:100%"></textarea>
     <div class="muted" style="margin-top:10px;font-style:italic">What did today say about who you're becoming?</div>
+  </div>
+</div>
+
+<div id="sync" class="modal" onclick="if(event.target===this)closeSync()">
+  <div class="mpanel">
+    <div class="mrow"><span class="mtitle">Sync</span><button class="del" onclick="closeSync()">&times;</button></div>
+    <div id="syncBody" style="margin-top:12px"></div>
   </div>
 </div>
 
@@ -325,7 +353,7 @@ function blank(){
     tasks:[], habits:[], sessions:[], events:[], inbox:[], journal:{},
     cooldown:{on:false,chime:false,times:["11:00","15:00","19:00"],items:[]} };
 }
-function persist(){ localStorage.setItem(KEY,JSON.stringify(state)); }
+function persist(){ localStorage.setItem(KEY,JSON.stringify(state)); sySoon(); }
 function save(){ persist(); history=history.slice(0,hi+1); history.push(JSON.stringify(state)); if(history.length>80) history.shift(); hi=history.length-1; }
 function undo(){ if(hi>0){ hi--; state=JSON.parse(history[hi]); persist(); render(); } }
 function redo(){ if(hi<history.length-1){ hi++; state=JSON.parse(history[hi]); persist(); render(); } }
@@ -650,8 +678,8 @@ function render(){
 
 // tools
 function exportData(){ const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="lodestar-backup-"+TS+".json"; a.click(); }
-function importData(inp){ const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.tasks&&d.goals&&d.habits){ state=d; currentBoard=null; save(); render(); alert("Imported."); } else alert("Not a Lodestar backup."); }catch(e){ alert("Could not read that file."); } }; r.readAsText(f); inp.value=""; }
-function resetData(){ if(!confirm("\u26a0 WARNING\n\nThis ERASES everything and leaves a completely empty board.\n\nA backup will download first. This cannot be undone otherwise.\n\nContinue?")) return; exportData(); setTimeout(()=>{ if(confirm("Backup downloaded. Proceed with the reset now?")){ state=blank(); currentBoard=null; view="overview"; mid=null; texpanded=new Set(); colState={}; cdFired={}; cdHide(); ["myplanner.colstate","myplanner.cdfired","myplanner.lastreminder"].forEach(k=>localStorage.removeItem(k)); history=[]; hi=-1; save(); render(); } }, 400); }
+function importData(inp){ const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.tasks&&d.goals&&d.habits){ if(syCfg && !confirm("This backup will replace your data on ALL synced devices.\n\nContinue?")) return; state=d; currentBoard=null; save(); render(); alert("Imported."); } else alert("Not a Lodestar backup."); }catch(e){ alert("Could not read that file."); } }; r.readAsText(f); inp.value=""; }
+function resetData(){ if(!confirm("\u26a0 WARNING\n\nThis ERASES everything and leaves a completely empty board.\n\n"+(syCfg?"Sync is on, so your OTHER DEVICES will be emptied too.\n\n":"")+"A backup will download first. This cannot be undone otherwise.\n\nContinue?")) return; exportData(); setTimeout(()=>{ if(confirm("Backup downloaded. Proceed with the reset now?")){ state=blank(); currentBoard=null; view="overview"; mid=null; texpanded=new Set(); colState={}; cdFired={}; cdHide(); ["myplanner.colstate","myplanner.cdfired","myplanner.lastreminder"].forEach(k=>localStorage.removeItem(k)); history=[]; hi=-1; save(); render(); } }, 400); }
 
 // focus timer (wall-clock based so background tabs never undercount)
 let tMode="pomodoro", tRunning=false, tPhase="work", tRemain=1500, tTick=null, tTaskId="", tWork=25, tBreak=5, tEnd=0, tFlowBase=0, tRunStart=0;
@@ -699,9 +727,236 @@ function updateInboxBadge(){ const b=document.getElementById('inboxBtn'); if(b){
 function openJournal(){ document.getElementById('jText').value=(state.journal&&state.journal[TS])||''; document.getElementById('jDate').textContent=TS; document.getElementById('journal').style.display='flex'; }
 function closeJournal(){ document.getElementById('journal').style.display='none'; }
 function jEdit(v){ if(!state.journal) state.journal={}; state.journal[TS]=v; save(); }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeTask(); closeInbox(); closeJournal(); return; } const tag=((e.target&&e.target.tagName)||"").toLowerCase(); if(tag==="input"||tag==="textarea"||tag==="select"||(e.target&&e.target.isContentEditable)) return; if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); } else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); redo(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeTask(); closeInbox(); closeJournal(); closeSync(); return; } const tag=((e.target&&e.target.tagName)||"").toLowerCase(); if(tag==="input"||tag==="textarea"||tag==="select"||(e.target&&e.target.isContentEditable)) return; if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); } else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){ e.preventDefault(); redo(); } });
 const EXP_H=17, EXP_M=15;
 function checkSchedule(){ const now=new Date(); const todayKey=fmt(now); const past=now.getHours()>EXP_H||(now.getHours()===EXP_H&&now.getMinutes()>=EXP_M); if(past && localStorage.getItem("myplanner.lastreminder")!==todayKey){ localStorage.setItem("myplanner.lastreminder",todayKey); const r=document.getElementById("reminder"); if(r) r.classList.add("show"); } }
+// ---------- sync ----------
+// Optional. Keeps this browser in step with one JSON file in the user's own
+// PRIVATE GitHub repository. Off until a key is entered. The key and settings
+// stay in this browser and are never part of exports or of the synced file.
+// How it works: remember the last version both sides agreed on (the "base"),
+// then combine this device's changes and the online changes item by item.
+const APP_VERSION="2026-12-28";
+const SY_CFG="lodestar.sync", SY_BASE="lodestar.syncbase", SY_FILE="lodestar-data.json", SY_API="https://api.github.com";
+let syCfg=null, syBase=null, syT=null, syRun=false, syAgain=false, syErr="", syAt=0, syAsk=null, syDrag=false, syNotes=[], syEpoch=0, syBadKey=false;
+
+function syRead(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
+function syClone(x){ return x===undefined?undefined:JSON.parse(JSON.stringify(x)); }
+function syIsObj(x){ return !!x && typeof x==="object" && !Array.isArray(x); }
+function syCanon(x){ if(Array.isArray(x)) return "["+x.map(syCanon).join(",")+"]"; if(syIsObj(x)) return "{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+syCanon(x[k])).join(",")+"}"; return x===undefined?"~":JSON.stringify(x); }
+function syEq(a,b){ return syCanon(a)===syCanon(b); }
+function syHasIds(a){ return Array.isArray(a) && a.every(x=>syIsObj(x)&&x.id!=null); }
+
+// Three-way merge. b = last agreed version, l = this device, r = online.
+// A change on one side wins over no change. An edit wins over a delete.
+// If both sides changed the same field, this device wins and it is noted.
+function syMerge(b,l,r,path,notes,label){
+  if(syEq(l,r)) return syClone(l);
+  if(syEq(b,l)) return syClone(r);
+  if(syEq(b,r)) return syClone(l);
+  if(path==="sessions" && Array.isArray(l) && Array.isArray(r)) return syMergeLog(Array.isArray(b)?b:[],l,r);
+  if(syHasIds(l) && syHasIds(r) && (l.length||r.length)) return syMergeList(syHasIds(b)?b:[],l,r,path,notes);
+  if(syIsObj(l) && syIsObj(r)){
+    const bb=syIsObj(b)?b:{}, out={}, name=l.name||label;
+    new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{ const v=syMerge(bb[k],l[k],r[k],path?path+"."+k:k,notes,name); if(v!==undefined) out[k]=v; });
+    return out;
+  }
+  if(l===undefined) return syClone(r);
+  if(r===undefined) return syClone(l);
+  if(typeof l==="string" && typeof r==="string" && (/^journal\./.test(path)||/\.notes$/.test(path))){
+    if(l.includes(r)) return l; if(r.includes(l)) return r; return l+"\n\n"+r;
+  }
+  notes.push({what:label||path, field:path.split(".").pop(), kept:l, other:r});
+  return syClone(l);
+}
+function syMergeLog(b,l,r){ // focus log: entries have no id, so compare by content
+  const count=a=>{ const m=new Map(); a.forEach(x=>{ const k=syCanon(x); m.set(k,(m.get(k)||0)+1); }); return m; };
+  const B=count(b), R=count(r), L=count(l), out=[], used=new Map();
+  const want=k=>{ const bn=B.get(k)||0; return Math.max(0, bn+((L.get(k)||0)-bn)+((R.get(k)||0)-bn)); };
+  [...l,...r].forEach(x=>{ const k=syCanon(x), u=used.get(k)||0; if(u<want(k)){ out.push(syClone(x)); used.set(k,u+1); } });
+  return out;
+}
+function syMergeList(b,l,r,path,notes){
+  const mp=a=>new Map(a.map(x=>[x.id,x])); const B=mp(b), L=mp(l), R=mp(r), res=new Map();
+  new Set([...L.keys(),...R.keys()]).forEach(id=>{ const v=syMerge(B.get(id),L.get(id),R.get(id),path+"[]",notes,""); if(v!==undefined) res.set(id,v); });
+  // order: keep whichever side was re-ordered, then slot the other side's new items in
+  const common=a=>a.map(x=>x.id).filter(id=>B.has(id)&&L.has(id)&&R.has(id)).join();
+  const first=common(l)===common(b)?r:l, second=first===l?r:l;
+  const ids=first.map(x=>x.id).filter(id=>res.has(id)); const seen=new Set(ids);
+  second.forEach((x,i)=>{ if(seen.has(x.id)||!res.has(x.id)) return; let at=ids.length; if(i>0){ const p=ids.indexOf(second[i-1].id); if(p>=0) at=p+1; } else at=0; ids.splice(at,0,x.id); seen.add(x.id); });
+  return ids.map(id=>res.get(id));
+}
+// If one device deleted a parent while the other added something inside it,
+// bring the parent back rather than leave an invisible item.
+function syRepair(m,srcs){
+  let again=true, guard=0;
+  while(again && guard++<50){ again=false;
+    const T=new Set((m.tasks||[]).map(x=>x.id)), G=new Set((m.goals||[]).map(x=>x.id));
+    const back=(list,id)=>{ for(const s of srcs){ const x=s&&(s[list]||[]).find(y=>y.id===id); if(x){ m[list].push(syClone(x)); again=true; return; } } };
+    (m.tasks||[]).slice().forEach(t=>{ if(t.parentId&&!T.has(t.parentId)){ T.add(t.parentId); back("tasks",t.parentId); } if(t.goalId&&!G.has(t.goalId)){ G.add(t.goalId); back("goals",t.goalId); } });
+    (m.goals||[]).slice().forEach(g=>{ if(g.parentGoalId&&!G.has(g.parentGoalId)){ G.add(g.parentGoalId); back("goals",g.parentGoalId); } });
+  }
+  return m;
+}
+function syMergeAll(b,l,r,notes){ return syRepair(syMerge(b||{},l,r,"",notes,""),[l,r,b]); }
+
+// --- talking to GitHub
+function syB64(s){ const u=new TextEncoder().encode(s); let o=""; for(let i=0;i<u.length;i+=8192) o+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(o); }
+function syUnB64(s){ const o=atob(s.replace(/\s/g,"")); return new TextDecoder().decode(Uint8Array.from(o,c=>c.charCodeAt(0))); }
+function syFail(msg,code){ const e=new Error(msg); e.code=code; return e; }
+async function syCall(cfg,path,opt){
+  let r; const ac=new AbortController(), to=setTimeout(()=>ac.abort(),25000);
+  try{ r=await fetch(SY_API+"/repos/"+cfg.repo+path,Object.assign({cache:"no-store",signal:ac.signal,headers:{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}},opt||{}));
+    const j=await r.json().catch(()=>null);
+    if(r.ok){ if(!j) throw syFail("GitHub sent an answer I could not read. Lodestar will try again."); return j; }
+    if(r.status===401) throw syFail("The key is wrong or has expired. Make a new one on GitHub and paste it here.",401);
+    if(r.status===429||(r.status===403&&/rate limit/i.test((j&&j.message)||""))) throw syFail("GitHub asked for a short pause. Lodestar will try again.",429);
+    if(r.status===403) throw syFail("The key is not allowed to do this. It needs Contents: Read and write.",403);
+    throw syFail("GitHub answered with error "+r.status+". Lodestar will try again.",r.status);
+  }catch(e){ if(e.code!==undefined||e.message.startsWith("GitHub")) throw e; throw syFail("No connection. Your changes are saved on this device and will sync later.","net"); }
+  finally{ clearTimeout(to); }
+}
+async function syGet(cfg){
+  let j; try{ j=await syCall(cfg,"/contents/"+SY_FILE); }
+  catch(e){ if(e.code!==404) throw e; await syCheckRepo(cfg); return null; } // no file yet, but only if the repository itself is reachable
+  let c=j.content; if(!c && j.size>0) c=(await syCall(cfg,"/git/blobs/"+j.sha)).content;
+  let d=null; try{ d=JSON.parse(syUnB64(c)); }catch(e){}
+  if(!d||!syHasIds(d.tasks)||!syHasIds(d.goals)) throw syFail("The online file is damaged. Nothing was changed. You can restore an older version on GitHub.","bad");
+  return {sha:j.sha,data:d};
+}
+async function syCheckRepo(cfg){
+  let j; try{ j=await syCall(cfg,""); }catch(e){ if(e.code===404) throw syFail("Repository not found. Check the name, and that the key has access to it.",4040); throw e; }
+  if(j.private!==true) throw syFail("This repository is public, so anyone could read your data. Please use a private one.","public");
+}
+function syPut(cfg,data,sha,keep){
+  const body=JSON.stringify(Object.assign({message:"Lodestar sync",content:syB64(JSON.stringify(data))},sha?{sha}:{}));
+  return syCall(cfg,"/contents/"+SY_FILE,{method:"PUT",body,keepalive:!!keep&&body.length<60000}).then(j=>j.content.sha);
+}
+
+// --- one sync
+function syMine(s){ const c=syClone(s); if(!syCfg.journal) delete c.journal; return c; }
+function syPristine(s){ return !s.tasks.length && !(s.habits||[]).length && !(s.inbox||[]).length && !(s.events||[]).length && !(s.sessions||[]).length && s.goals.length<=1; }
+function sySetBase(sha,data){ const d=syClone(data), hidden=!syCfg.journal && d.journal!==undefined; if(!syCfg.journal) delete d.journal; syBase={sha,data:d,hidden}; localStorage.setItem(SY_BASE,JSON.stringify(syBase)); }
+function syOpen(id){ const e=document.getElementById(id); return !!e && e.style.display==="flex"; }
+function syBusy(){ // never redraw under the user's hands
+  if(syDrag||rz||syOpen("modal")||syOpen("inbox")||syOpen("journal")) return true;
+  const a=document.activeElement; if(!a||a===document.body) return false; if(a.isContentEditable) return true;
+  const c=document.getElementById("content"); return /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type!=="checkbox" && !!a.value && !!c && c.contains(a);
+}
+function syApply(next){ // next = full new state
+  const before=syClone(state);
+  if(syEq(before,next)) return;
+  // carry the online changes into the undo steps too, so Undo never removes another device's work
+  history=history.map(h=>JSON.stringify(syMergeAll(before,JSON.parse(h),next,[])));
+  state=next; if(history.length) history[hi]=JSON.stringify(state);
+  localStorage.setItem(KEY,JSON.stringify(state)); render(); updateInboxBadge();
+}
+function sySoon(ms){ if(!syCfg||syAsk) return; clearTimeout(syT); syT=setTimeout(syncNow,ms==null?3000:ms); syPaint(); }
+async function syncNow(){
+  if(!syCfg||syAsk) return;
+  if(syRun){ syAgain=true; return; }
+  clearTimeout(syT); syRun=true; syAgain=false; syPaint(); const ep=syEpoch, cfg=syCfg; let retry=0;
+  try{
+    for(let i=0;i<4;i++){
+      const on=await syGet(cfg); if(ep!==syEpoch) return;
+      if(on && !syBase && !syPristine(state) && !cfg.combine){ // first time, data on both sides: let the user choose
+        const od=syClone(on.data), mine=syMine(state); if(!cfg.journal) delete od.journal;
+        if(!syEq(od,mine)){ syAsk=true; openSync(); return; }
+      }
+      const mine=syMine(state); let up=mine;
+      if(on){
+        const od=syClone(on.data), oj=od.journal; if(!cfg.journal) delete od.journal;
+        const notes=[], base=syBase?syClone(syBase.data):{}; if(!cfg.journal) delete base.journal;
+        const m = (!syBase && syPristine(state)) ? Object.assign({},od,cfg.journal&&state.journal?{journal:syMerge({},state.journal,od.journal||{},"journal",notes,"")}:{}) : syMergeAll(base,mine,od,notes);
+        if(!syEq(m,mine)){
+          if(syBusy()){ retry=4000; break; }
+          const full=syClone(m); if(!cfg.journal && state.journal!==undefined) full.journal=state.journal;
+          syApply(full);
+        }
+        if(notes.length) syNotes=notes.concat(syNotes).slice(0,20);
+        up=m; if(!cfg.journal && oj!==undefined) up=Object.assign({},m,{journal:oj});
+        if(cfg.combine){ delete cfg.combine; localStorage.setItem(SY_CFG,JSON.stringify(cfg)); }
+        if(syEq(up,on.data)){ sySetBase(on.sha,up); syErr=""; syBadKey=false; syAt=Date.now(); break; }
+      }
+      try{ const sha=await syPut(cfg,up,on?on.sha:null); if(ep!==syEpoch) return; sySetBase(sha,up); syErr=""; syBadKey=false; syAt=Date.now(); break; }
+      catch(e){ if(ep!==syEpoch) return; if((e.code===409||e.code===422)&&i<3){ await new Promise(r=>setTimeout(r,400+Math.random()*800)); if(ep!==syEpoch) return; continue; } throw e; }
+    }
+  }catch(e){ if(ep===syEpoch){ syBadKey=e.code===401||e.code===403||e.code===4040; syErr=e.code!==undefined||/^GitHub/.test(e.message)?e.message:"Something went wrong while syncing. Your data on this device is safe."; if(e.code===undefined) console.error("Lodestar sync:",e); } }
+  finally{ syRun=false; if(syCfg&&!syAsk){ if(syAgain) sySoon(1000); else if(retry) sySoon(retry); } syPaint(); }
+}
+function syWaiting(){ return !!syCfg && (!syBase || !syEq(syMine(state),syBase.data)); }
+function syFlush(){ // leaving the page: send what is waiting. If the online copy moved on, GitHub refuses it and the next sync combines both.
+  if(!syCfg||syAsk||syRun||!syBase||syBase.hidden||!syWaiting()) return;
+  const up=syMine(state), ep=syEpoch; clearTimeout(syT); syRun=true;
+  syPut(syCfg,up,syBase.sha,true).then(sha=>{ if(ep===syEpoch){ sySetBase(sha,up); syErr=""; syBadKey=false; syAt=Date.now(); } }).catch(()=>{}).finally(()=>{ syRun=false; if(syCfg&&syWaiting()) sySoon(); syPaint(); });
+}
+function syAdopt(){ // another tab of Lodestar in this browser may have saved
+  syCfg=syRead(SY_CFG); syBase=syRead(SY_BASE);
+  const s=localStorage.getItem(KEY); if(!s) return; let d=null; try{ d=JSON.parse(s); }catch(e){ return; }
+  if(!d||!d.tasks||syEq(d,state)) return;
+  state=d; history=history.slice(0,hi+1); history.push(JSON.stringify(state)); hi=history.length-1; if(!syBusy()){ render(); updateInboxBadge(); }
+}
+
+// --- the Sync window
+function syPaint(){
+  const b=document.getElementById("syncBtn"); let s="Sync", c="";
+  if(syCfg){ if(syAsk){ s="Sync: choose"; c="bad"; } else if(syErr){ s=/^No connection/.test(syErr)?"Offline":"Sync problem"; c=s==="Offline"?"":"bad"; } else if(syRun||syWaiting()) s="Syncing…"; else s="Synced"; }
+  if(b){ b.textContent=s; b.classList.toggle("sybad",c==="bad"); }
+  const st=document.getElementById("syState"); if(st) st.textContent = !syCfg?"" : syErr||(syAt?"Last synced "+new Date(syAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Connecting…");
+}
+function openSync(){ renderSync(); document.getElementById("sync").style.display="flex"; }
+function closeSync(){ document.getElementById("sync").style.display="none"; }
+function syShow(v){ if(v===undefined||v==="") return "empty"; const s=typeof v==="string"?v:v===true?"yes":v===false?"no":JSON.stringify(v); return s.length>80?s.slice(0,80)+"…":s; }
+function renderSync(){
+  const p=document.getElementById("syncBody"); if(!p) return; let h="";
+  if(!syCfg) h=`<p class="muted">Keep Lodestar the same on all your devices. Your data is stored in your own private GitHub repository.</p>
+    <label class="mlab" for="syRepo">Private repository</label><input id="syRepo" placeholder="your-name/lodestar-data" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%">
+    <label class="mlab" for="syKey">Key</label><input id="syKey" type="password" placeholder="github_pat_…" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')syConnect()">
+    <div class="muted" style="margin-top:6px">The key stays in this browser. Use it only on your own devices.</div>
+    <label class="sychk"><input type="checkbox" id="syJ"> Sync my journal too</label>
+    <div id="syMsg" class="symsg"></div><button id="syGo" class="btn" style="width:100%" onclick="syConnect()">Connect</button>`;
+  else if(syAsk) h=`<p>This device and the online version both have data. What should happen?</p>
+    <button class="btn" style="width:100%" onclick="syChoose('combine')">Combine both</button><div class="muted" style="margin:4px 0 14px">Keeps everything from both sides.</div>
+    <button class="btn" style="width:100%" onclick="syChoose('online')">Use the online version</button><div class="muted" style="margin-top:4px">Replaces the data on this device. A backup downloads first.</div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="syDisconnect(true)">Cancel</button>`;
+  else h=`<div id="syState"></div><div class="muted" style="margin:4px 0 12px">${esc(syCfg.repo)}</div>
+    ${syBadKey?`<label class="mlab" for="syNew">New key</label><div class="mrow" style="gap:8px"><input id="syNew" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1;min-width:0"><button class="btn" onclick="syNewKey()">Save key</button></div>`:""}
+    <label class="sychk"><input type="checkbox" ${syCfg.journal?"checked":""} onchange="sySetJournal(this.checked)"> Sync my journal too</label>
+    ${syNotes.length?`<label class="mlab">Changed on two devices at once</label>`+syNotes.map(n=>`<div class="synote"><b>${esc(n.what)}</b> (${esc(n.field)}): kept “${esc(syShow(n.kept))}”, other was “${esc(syShow(n.other))}”</div>`).join(""):""}
+    <div class="mrow" style="gap:8px;margin-top:14px"><button class="btn" onclick="syncNow()">Sync now</button><button class="btn" onclick="syDisconnect()">Disconnect this device</button></div>`;
+  p.innerHTML=h+`<div class="muted" style="margin-top:16px;font-size:11px">Version ${APP_VERSION}</div>`; syPaint();
+}
+async function syConnect(){
+  const msg=document.getElementById("syMsg"), go=document.getElementById("syGo");
+  const repo=document.getElementById("syRepo").value.trim().replace(/^https?:\/\/github\.com\//i,"").replace(/\.git$/,"").replace(/^\/+|\/+$/g,""), token=document.getElementById("syKey").value.trim(), journal=document.getElementById("syJ").checked;
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ msg.textContent="Write the repository as your-name/lodestar-data."; return; }
+  if(!/^[\x21-\x7e]+$/.test(token)){ msg.textContent="Paste your key."; return; }
+  const cfg={repo,token,journal}; msg.textContent="Checking…"; go.disabled=true;
+  try{ await syCheckRepo(cfg); }catch(e){ msg.textContent=e.message; go.disabled=false; return; }
+  syEpoch++; syCfg=cfg; syBase=null; syErr=""; syAt=0; syAsk=null; syNotes=[]; localStorage.removeItem(SY_BASE); localStorage.setItem(SY_CFG,JSON.stringify(cfg)); renderSync();
+  await syncNow(); renderSync();
+}
+function syNewKey(){ const v=document.getElementById("syNew").value.trim(); if(!/^[\x21-\x7e]+$/.test(v)) return; syCfg.token=v; localStorage.setItem(SY_CFG,JSON.stringify(syCfg)); syBadKey=false; syErr=""; renderSync(); syncNow().then(renderSync); }
+function syChoose(how){
+  syAsk=null;
+  if(how==="combine"){ syCfg.combine=true; localStorage.setItem(SY_CFG,JSON.stringify(syCfg)); }
+  else { exportData(); const j=state.journal; const keep=blank(); if(j!==undefined) keep.journal=j; state=keep; currentBoard=null; history=[JSON.stringify(state)]; hi=0; localStorage.setItem(KEY,JSON.stringify(state)); render(); }
+  renderSync(); syncNow().then(()=>{ history=[JSON.stringify(state)]; hi=0; renderSync(); });
+}
+function sySetJournal(on){ syCfg.journal=on; localStorage.setItem(SY_CFG,JSON.stringify(syCfg)); if(syBase){ delete syBase.data.journal; localStorage.setItem(SY_BASE,JSON.stringify(syBase)); } sySoon(300); }
+function syDisconnect(quiet){ if(!quiet && !confirm("Stop syncing on this device?\n\nYour data stays here and online. You will need the key to connect again.")) return; syEpoch++; clearTimeout(syT); syCfg=null; syBase=null; syAsk=null; syErr=""; syNotes=[]; localStorage.removeItem(SY_CFG); localStorage.removeItem(SY_BASE); renderSync(); syPaint(); }
+function syInit(hadData){
+  syCfg=syRead(SY_CFG); syBase=syRead(SY_BASE);
+  if(!hadData){ syBase=null; localStorage.removeItem(SY_BASE); } // planner data went missing here: never treat that as "delete everything"
+  document.addEventListener("dragstart",()=>{ syDrag=true; }); ["dragend","drop","pointerdown"].forEach(n=>document.addEventListener(n,()=>{ syDrag=false; },true));
+  window.addEventListener("storage",e=>{ if(e.key===KEY||e.key===SY_BASE||e.key===SY_CFG) { syAdopt(); syPaint(); } });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) syFlush(); else { syAdopt(); sySoon(0); } });
+  window.addEventListener("pagehide",syFlush); window.addEventListener("online",()=>sySoon(0));
+  setInterval(()=>{ if(!document.hidden) sySoon(0); },60000);
+  syPaint(); sySoon(0);
+}
+
+const syHad=(()=>{ const d=syRead(KEY); return !!(d&&d.tasks); })();
 load();
 if(state.planDate && state.planDate<=fmt(today())) delete state.planDate;
 history=[JSON.stringify(state)]; hi=0;
@@ -716,6 +971,7 @@ setInterval(checkSchedule, 60000);
 setInterval(checkCooldown, 60000);
 setInterval(checkRollover, 30000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkRollover(); });
+syInit(syHad);
 </script>
 </body>
 </html>
