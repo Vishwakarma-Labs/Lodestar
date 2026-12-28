@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lodestar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f2320">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231f2320'/%3E%3Ctext%20x='16'%20y='24'%20font-size='22'%20text-anchor='middle'%20fill='%237FA6C6'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 <style>
   :root{ color-scheme:dark; --bg:#1f2320; --card:#2b2f2a; --soft:#262a25; --line:#3d423a;
@@ -736,7 +739,7 @@ function checkSchedule(){ const now=new Date(); const todayKey=fmt(now); const p
 // stay in this browser and are never part of exports or of the synced file.
 // How it works: remember the last version both sides agreed on (the "base"),
 // then combine this device's changes and the online changes item by item.
-const APP_VERSION="2026-12-28";
+const APP_VERSION="2026-12-28.2";
 const SY_CFG="lodestar.sync", SY_BASE="lodestar.syncbase", SY_FILE="lodestar-data.json", SY_API="https://api.github.com";
 let syCfg=null, syBase=null, syT=null, syRun=false, syAgain=false, syErr="", syAt=0, syAsk=null, syDrag=false, syNotes=[], syEpoch=0, syBadKey=false;
 
@@ -972,6 +975,8 @@ setInterval(checkCooldown, 60000);
 setInterval(checkRollover, 30000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkRollover(); });
 syInit(syHad);
+// Online copy only: lets the installed app open without internet (see sw.js).
+if(location.protocol==="https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
